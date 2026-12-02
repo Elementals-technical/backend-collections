@@ -52,7 +52,7 @@ collection:
         meta:
           id: req_faf4b6de633d475b8d2c478c99a324e4
           created: 1774619566598
-          modified: 1774619573713
+          modified: 1782144871449
           isPrivate: false
           description: ""
           sortKey: -1774446850896
@@ -93,12 +93,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _['manual-dataset-api-domain'] }}/datasets/4"
+      - url: "{{ _['manual-dataset-api-domain'] }}/datasets/5"
         name: delete
         meta:
           id: req_3d3ce49c7a23466681561e6ee4985c33
           created: 1774619603273
-          modified: 1779457878120
+          modified: 1782144932159
           isPrivate: false
           description: ""
           sortKey: -1774360584362.5
@@ -160,7 +160,7 @@ collection:
         meta:
           id: req_27255577ab924e71aafea7dfbaa475a3
           created: 1774619667590
-          modified: 1779797401780
+          modified: 1782118985795
           isPrivate: false
           description: ""
           sortKey: -1774619675398
@@ -175,7 +175,7 @@ collection:
               fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/bulk_upload.zip
               type: file
             - name: datasetId
-              value: "1"
+              value: "35"
               description: ""
               disabled: false
         headers:
@@ -198,20 +198,20 @@ collection:
         meta:
           id: req_e4ac3db07bd046d697789303a7849783
           created: 1774624722768
-          modified: 1781186842255
+          modified: 1784198783084
           isPrivate: false
           description: ""
           sortKey: -1774619529580.5
         method: GET
         parameters:
           - name: datasetId
-            value: "1"
+            value: "36"
             description: ""
             disabled: false
           - name: tagId
-            value: "4"
+            value: "34"
             description: ""
-            disabled: false
+            disabled: true
           - name: tagId
             value: "22"
             description: ""
@@ -227,8 +227,12 @@ collection:
           - name: includeTags
             value: "true"
             description: ""
-            disabled: false
+            disabled: true
           - name: includeCustomFiles
+            value: "true"
+            description: ""
+            disabled: false
+          - name: includeMarkers
             value: "true"
             description: ""
             disabled: true
@@ -250,7 +254,7 @@ collection:
         meta:
           id: req_246b6b7ebc2344b78a6f831e2f728386
           created: 1774860575285
-          modified: 1779797888418
+          modified: 1784198766343
           isPrivate: false
           description: ""
           sortKey: -1774619602489.25
@@ -259,38 +263,20 @@ collection:
           mimeType: multipart/form-data
           params:
             - name: datasetId
-              value: "5"
+              value: "36"
               description: ""
               disabled: false
             - name: files
               value: ""
               description: ""
               disabled: false
-              fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/imageName1.png
+              fileName: /home/pavlo/Downloads/Sea Drone.png
               type: file
             - name: files
               value: ""
               description: ""
               disabled: false
-              fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/imageName1.detection.txt
-              type: file
-            - name: files
-              value: ""
-              description: ""
-              disabled: false
-              fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/imageName1.report.pdf
-              type: file
-            - name: files
-              value: ""
-              description: ""
-              disabled: false
-              fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/imageName2.report.pdf
-              type: file
-            - name: files
-              value: ""
-              description: ""
-              disabled: false
-              fileName: /home/pavlo/Desktop/manual-datasets/test_bulk/imageName2.segmentation.txt
+              fileName: /home/pavlo/Downloads/Sea Drone.detection.txt
               type: file
         headers:
           - name: Content-Type
@@ -307,12 +293,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _['manual-dataset-api-domain'] }}/images/1"
+      - url: "{{ _['manual-dataset-api-domain'] }}/images/133"
         name: retrieve
         meta:
           id: req_c011f08af33a485ea7e643dc1b346214
           created: 1774862622372
-          modified: 1781187229588
+          modified: 1782219750309
           isPrivate: false
           description: ""
           sortKey: -1774619456671.75
@@ -321,15 +307,15 @@ collection:
           - name: includeCategories
             value: "true"
             description: ""
-            disabled: false
+            disabled: true
           - name: includeCustomFiles
             value: "true"
             description: ""
-            disabled: false
+            disabled: true
           - name: includeTags
             value: "true"
             description: ""
-            disabled: false
+            disabled: true
           - name: includeMarkers
             value: "true"
             description: ""
@@ -383,7 +369,7 @@ collection:
         meta:
           id: req_2afd954db0b54b55b676688d56e38097
           created: 1778573499951
-          modified: 1779460870297
+          modified: 1782119096314
           isPrivate: false
           description: ""
           sortKey: -1778573499951
@@ -392,8 +378,8 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"name": "Test Category 2",
-            	"datasetId": 1
+            	"name": "Test Category 1",
+            	"datasetId": 35
             }
         headers:
           - name: Content-Type
@@ -446,7 +432,7 @@ collection:
         meta:
           id: req_2b5a9376c1e04bacb0ce6d4a4cd9e29a
           created: 1778573585318
-          modified: 1779460417454
+          modified: 1782119845717
           isPrivate: false
           description: ""
           sortKey: -1777159022712.75
@@ -456,7 +442,7 @@ collection:
           text: ""
         parameters:
           - name: datasetId
-            value: "1"
+            value: "35"
             description: ""
             disabled: false
         headers:
@@ -541,7 +527,7 @@ collection:
         meta:
           id: req_d523e476a0454d5ea79592d8e89e38e0
           created: 1778573667509
-          modified: 1779460910341
+          modified: 1782119125842
           isPrivate: false
           description: ""
           sortKey: -1778573670553
@@ -551,7 +537,7 @@ collection:
           text: |-
             {
             	"name": "Test Tag 3",
-            	"categoryId": 2
+            	"categoryId": 34
             }
         headers:
           - name: Content-Type
@@ -573,7 +559,7 @@ collection:
         meta:
           id: req_3abe9752ebb844be92fb1d9897764d02
           created: 1778573718161
-          modified: 1779460521663
+          modified: 1782119087720
           isPrivate: false
           description: ""
           sortKey: -1778573585252
@@ -758,7 +744,7 @@ collection:
         meta:
           id: req_61f9561714f649399716a12b4720ba78
           created: 1778574088847
-          modified: 1781186036342
+          modified: 1782119176336
           isPrivate: false
           description: ""
           sortKey: -1778574088847
@@ -767,8 +753,8 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"imageId": 1,
-            	"tagIds": [1]
+            	"imageId": 3,
+            	"tagIds": [34]
             }
         headers:
           - name: Content-Type
@@ -830,7 +816,7 @@ collection:
         meta:
           id: req_9564a8c479b34758abd15b0570153d45
           created: 1778583943125
-          modified: 1780993052680
+          modified: 1781685294178
           isPrivate: false
           description: ""
           sortKey: -1778583943125
@@ -840,7 +826,29 @@ collection:
           text: |-
             {
               "markers": [
-            		
+                {
+                  "id": 12,
+                  "productId": 1001,
+                  "x": 150,
+                  "y": 250,
+                  "additionalData": {
+                    "label": "Updated marker"
+                  }
+                },
+                {
+                  "id": 15,
+                  "productId": 1002,
+                  "x": 300,
+                  "y": 400
+                },
+                {
+                  "productId": 1003,
+                  "x": 500,
+                  "y": 600,
+                  "additionalData": {
+                    "label": "New marker"
+                  }
+                }
               ]
             }
         headers:
@@ -871,14 +879,14 @@ collection:
         meta:
           id: req_f78c7ebf59804edaa83568d47ddf47bf
           created: 1779356541066
-          modified: 1779366419348
+          modified: 1782292582646
           isPrivate: false
           description: ""
           sortKey: -1779356545830
         method: GET
         parameters:
           - name: imageId
-            value: "1"
+            value: "138"
             description: ""
             disabled: false
           - name: page
@@ -887,6 +895,10 @@ collection:
             disabled: false
           - name: pageSize
             value: "100"
+            description: ""
+            disabled: false
+          - name: postfix
+            value: detection
             description: ""
             disabled: false
         headers:
@@ -1015,7 +1027,7 @@ environments:
   meta:
     id: env_ccf3a3c46a68c0d66b54020298f90bceb83a40b1
     created: 1774619363570
-    modified: 1781185912476
+    modified: 1784198689695
     isPrivate: false
   data:
     manual-dataset-api-domain: http://127.0.0.1:3000/manual-dataset

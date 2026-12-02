@@ -22,12 +22,12 @@ collection:
       sortKey: -1772446749623
       description: ""
     children:
-      - url: "{{ _.domain }}/inference/1/infer"
+      - url: https://llm1-api.eu.ngrok.io/generate
         name: infer agent
         meta:
           id: req_e04d5e9d45fe42568600ba6db9eadfd5
           created: 1772446755988
-          modified: 1772530748630
+          modified: 1776786112505
           isPrivate: false
           description: ""
           sortKey: -1772446755988
@@ -45,12 +45,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-  - url: https://ai-agent-orchestrator.vivid3d.tech/inference
+  - url: http://127.0.0.1:3000/inference
     name: New Socket.IO Request
     meta:
       id: socketio-req_e0b07b9d37114e9eb1ac7706ccf7979c
       created: 1772807099555
-      modified: 1774257958631
+      modified: 1779720559126
       description: ""
       sortKey: -1772807099556
     settings:

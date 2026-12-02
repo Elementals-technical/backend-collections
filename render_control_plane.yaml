@@ -1,0 +1,408 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Render Control Plane
+meta:
+  id: wrk_a611a7ea520e43508ec4f4df0fab3643
+  created: 1791876564991
+  modified: 1791876564991
+  description: ""
+collection:
+  - name: Health
+    meta:
+      id: fld_eaa2de7d581246efb2899591159f9c66
+      created: 1791876614755
+      modified: 1791876614755
+      sortKey: 1000
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/health/live"
+        name: Liveness
+        meta:
+          id: req_91ca135b59db4c24b1c5b4dd9b558bd9
+          created: 1791876614779
+          modified: 1791876614779
+          isPrivate: false
+          description: 'Ожидается HTTP 200 и { status: "ok", eventLoopLagMs }. Проверяет
+            event loop без запросов к БД/Redis. При lag > 2000 мс — HTTP 503.
+            Авторизация не требуется.'
+          sortKey: 1000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/health/ready"
+        name: Readiness
+        meta:
+          id: req_3d6e3c6ff684418893f170acef420b2b
+          created: 1791876614833
+          modified: 1791876614833
+          isPrivate: false
+          description: "Ожидается HTTP 200 и status=ok при доступных Postgres и Redis.
+            Критическая ошибка зависимости → HTTP 503, status=down. Ответ:
+            status, uptimeSec, checks.postgres, checks.communication_redis. Кеш
+            5 секунд. Если HEALTH_TOKEN задан, используется x-health-token."
+          sortKey: 2000
+        method: GET
+        headers:
+          - name: x-health-token
+            value: "{{ _.health_token }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+  - name: State
+    meta:
+      id: fld_6ad48754a27c4c4eb75bfaf388114ee6
+      created: 1791876614761
+      modified: 1791876614761
+      sortKey: 2000
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/state"
+        name: Get state
+        meta:
+          id: req_9cbc6dffc5e8487480438f98b97a7b57
+          created: 1791876614835
+          modified: 1791877096405
+          isPrivate: false
+          description: Ожидается HTTP 200. queue — число незавершённых конфигов по
+            entityType/entityId/backend; agents — агенты; assignments —
+            назначения; decide — режим планировщика. decide.enabled показывает
+            свежую успешную итерацию; lastIterationAt — её время. В shadow
+            назначения не меняются; без тестовых данных агенты и назначения
+            пусты. Требует SERVICE_TOKEN. После событий Redis повторяйте запрос,
+            чтобы наблюдать изменения queue.
+          sortKey: 3000
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.service_token }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+  - name: Authorization checks
+    meta:
+      id: fld_c7f9e92197d54979bf3d0a91bcaa2a1d
+      created: 1791876614767
+      modified: 1791876614767
+      sortKey: 3000
+      description: Негативные проверки авторизации. Ожидаемый статус описан в каждом
+        запросе.
+    children:
+      - url: "{{ _.base_url }}/state"
+        name: State — no token → 401
+        meta:
+          id: req_dd1a988606574c7da5777b5d8e0ed49d
+          created: 1791876614844
+          modified: 1791876614844
+          isPrivate: false
+          description: Ожидается HTTP 401 и errors. Authorization намеренно отсутствует.
+            Даже если SERVICE_TOKEN сервиса не настроен, /state не становится
+            публичным.
+          sortKey: 4000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/state"
+        name: State — wrong token → 401
+        meta:
+          id: req_70dfba0f636d46318c8574fdb79cbf40
+          created: 1791876614849
+          modified: 1791876614849
+          isPrivate: false
+          description: Ожидается HTTP 401. Используется заведомо неправильный служебный
+            токен.
+          sortKey: 5000
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer cp-intentionally-invalid-service-token
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/health/ready"
+        name: Readiness — no health token
+        meta:
+          id: req_d19e424426a1458598e6c74d3bd280ff
+          created: 1791876614850
+          modified: 1791876614850
+          isPrivate: false
+          description: "Если HEALTH_TOKEN задан на сервере: HTTP 404 с пустым телом. Если
+            HEALTH_TOKEN пуст: обычный readiness (200 или 503). В текущем
+            локальном .env токен может быть отключён."
+          sortKey: 6000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/health/ready"
+        name: Readiness — wrong health token
+        meta:
+          id: req_a90fb34e5cfd4e2aa25de77988557f04
+          created: 1791876614853
+          modified: 1791876614853
+          isPrivate: false
+          description: "Если HEALTH_TOKEN задан на сервере: HTTP 404 с пустым телом. Если
+            HEALTH_TOKEN пуст: обычный readiness (200 или 503)."
+          sortKey: 7000
+        method: GET
+        headers:
+          - name: x-health-token
+            value: cp-intentionally-invalid-health-token
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+  - name: Agents
+    meta:
+      id: fld_24646e49b55740dea0a1b592b53f3e92
+      created: 1791876614854
+      modified: 1791876614854
+      sortKey: 4000
+      description: Настройте AGENT_TOKENS=gpu-01:<token> в .env и agent_token в
+        Environment. Sync регистрирует агента; сам отчёт не создаёт назначений.
+        Примеры running/exited используют instance_id существующего назначения.
+        Неизвестный UUID будет исключён из ответа.
+    children:
+      - url: "{{ _.base_url }}/agents/{{ _.agent_id }}/sync"
+        name: Sync — register / heartbeat
+        meta:
+          id: req_8624cd7e5b904aeba68b1810b82e439d
+          created: 1791876614855
+          modified: 1791876614855
+          isPrivate: false
+          description: "HTTP 200: регистрирует online-агента и возвращает его назначения.
+            instances=[] означает, что агент не сообщает о запущенных процессах.
+            Для отсутствующих active-назначений действует START_TIMEOUT;
+            stopping подтверждаются как остановленные."
+          sortKey: 1000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "agentId": "{{ _.agent_id }}",
+              "hostname": "LOCAL-TEST-GPU",
+              "version": "1.0.0",
+              "gpus": [
+                {
+                  "id": "0",
+                  "name": "Test GPU",
+                  "memoryTotal": 24564,
+                  "memoryUsed": 1200,
+                  "load": 3
+                }
+              ],
+              "instances": []
+            }
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.agent_token }}
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/agents/{{ _.agent_id }}/sync"
+        name: Sync — running instance
+        meta:
+          id: req_8aee26918c114e69a0e7766b500607b7
+          created: 1791876614855
+          modified: 1791876614855
+          isPrivate: false
+          description: Для известного назначения обновляет reportedStatus/PID. Подставьте
+            его UUID в instance_id. Для неизвестного UUID назначение не
+            создаётся; агент обязан остановить процессы, отсутствующие в ответе.
+          sortKey: 2000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "agentId": "{{ _.agent_id }}",
+              "hostname": "LOCAL-TEST-GPU",
+              "version": "1.0.0",
+              "gpus": [
+                {
+                  "id": "0",
+                  "name": "Test GPU",
+                  "memoryTotal": 24564,
+                  "memoryUsed": 1200,
+                  "load": 3
+                }
+              ],
+              "instances": [
+                {
+                  "instanceId": "{{ _.instance_id }}",
+                  "pid": 12345,
+                  "gpuId": "0",
+                  "status": "running",
+                  "exitCode": null
+                }
+              ]
+            }
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.agent_token }}
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/agents/{{ _.agent_id }}/sync"
+        name: Sync — crashed instance
+        meta:
+          id: req_be87e4abd804439b827b418b66b5a8b9
+          created: 1791876614856
+          modified: 1791876614856
+          isPrivate: false
+          description: "Для active: удаляет назначение, записывает crashed и
+            release_outbox в одной транзакции. Для stopping: stopped. Отправка
+            release в API пока не реализована. Использовать только тестовое
+            назначение."
+          sortKey: 3000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "agentId": "{{ _.agent_id }}",
+              "hostname": "LOCAL-TEST-GPU",
+              "version": "1.0.0",
+              "gpus": [
+                {
+                  "id": "0",
+                  "name": "Test GPU",
+                  "memoryTotal": 24564,
+                  "memoryUsed": 1200,
+                  "load": 3
+                }
+              ],
+              "instances": [
+                {
+                  "instanceId": "{{ _.instance_id }}",
+                  "pid": 12345,
+                  "gpuId": "0",
+                  "status": "exited",
+                  "exitCode": 1
+                }
+              ]
+            }
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.agent_token }}
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/agents/{{ _.agent_id }}/drain"
+        name: Drain agent
+        meta:
+          id: req_4061397b600e4187b12f115a0c623c7e
+          created: 1791876614857
+          modified: 1791876614857
+          isPrivate: false
+          description: "HTTP 200. Устанавливает draining=true: decide не выбирает GPU
+            этого агента для новых назначений. Существующие не останавливает.
+            SERVICE_TOKEN, не токен агента. Неизвестный агент — 404."
+          sortKey: 4000
+        method: POST
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.service_token }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+      - url: "{{ _.base_url }}/agents/{{ _.agent_id }}/undrain"
+        name: Undrain agent
+        meta:
+          id: req_7556b9781550483fad328df9fe7027ae
+          created: 1791876614859
+          modified: 1791876614859
+          isPrivate: false
+          description: HTTP 200. Снимает draining. SERVICE_TOKEN; агентский токен не
+            подходит.
+          sortKey: 5000
+        method: POST
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.service_token }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: false
+            store: false
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_25d0dfc373a691b9c56d6b8a3781235497f3dd0f
+    created: 1791876565013
+    modified: 1791876565013
+environments:
+  name: Base Environment
+  meta:
+    id: env_25d0dfc373a691b9c56d6b8a3781235497f3dd0f
+    created: 1791876565008
+    modified: 1791892168604
+    isPrivate: false
+  data:
+    service_token: c8aO5KPFw2rcaqzDaGpUGTXVf0Kv2FSKbiCDM9SsCcbUBZAopBl54VfmqLokLhjw
+    base_url: https://renderapi.vivid3d.tech/render-control-plane

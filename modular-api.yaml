@@ -145,7 +145,7 @@ collection:
         meta:
           id: req_518cb801c79a461fb544134c6d4e5985
           created: 1768388459955
-          modified: 1768395650554
+          modified: 1773315673934
           isPrivate: false
           description: ""
           sortKey: -1768388462938
@@ -154,20 +154,20 @@ collection:
           mimeType: multipart/form-data
           params:
             - name: configuration
-              value: ' {"key": "val1"}'
+              value: ""
               description: ""
               disabled: false
             - name: glb
               value: ""
               description: ""
               disabled: false
-              fileName: /home/pavlo/Downloads/1761729210.glb
+              fileName: /home/pavlo/Downloads/jeep-2d-default_data.glb
               type: file
             - name: usdz
               value: ""
               description: ""
               disabled: false
-              fileName: /home/pavlo/Downloads/1761729210.glb
+              fileName: /home/pavlo/Downloads/jeep-2d-default_data.usdz
               type: file
         headers:
           - name: Content-Type
