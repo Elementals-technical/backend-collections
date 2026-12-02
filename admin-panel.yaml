@@ -949,6 +949,286 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/organizations/1/users"
+            name: "list organization users"
+            meta:
+              id: req_19468b83ef1e451e93befd61c0bb0b02
+              created: 1796216952907
+              modified: 1796216952907
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952907
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/organizations/1/users/2"
+            name: "update organization user (role / permission group)"
+            meta:
+              id: req_730116b63f9740b3b140a74b5ad85adf
+              created: 1796216952908
+              modified: 1796216952908
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952908
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "role": "Developer",
+                    "permissionGroupId": null
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/organizations/1/users/2/permissions"
+            name: "retrieve organization user permissions"
+            meta:
+              id: req_84befd910dbd41079f2f7ec09d39a250
+              created: 1796216952909
+              modified: 1796216952909
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952909
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/organizations/1/users/2/permission-overrides"
+            name: "replace organization user permission overrides"
+            meta:
+              id: req_960c738a5ee544eaa0674d6570161b4f
+              created: 1796216952910
+              modified: 1796216952910
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952910
+            method: PUT
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "permissionIds": [
+                        1,
+                        2
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: projects
         meta:
           id: fld_245392516b2c4cb081e82a819bb04587
@@ -1349,6 +1629,75 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/projects/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve project by ref"
+            meta:
+              id: req_9c568be5769d45919253a2f01e2a6ef1
+              created: 1796216952923
+              modified: 1796216952923
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952923
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -2097,6 +2446,140 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve product by ref"
+            meta:
+              id: req_0e4b112d314a45c4904a5dbf7b96010d
+              created: 1796216952921
+              modified: 1796216952921
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952921
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/metadata"
+            name: "retrieve product metadata"
+            meta:
+              id: req_0e9f424557914cb48dc41c5e89c1e37d
+              created: 1796216952922
+              modified: 1796216952922
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952922
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -3474,6 +3957,537 @@ collection:
                         send: true
                         store: true
                       rebuildPath: true
+          - url: "{{render_admin_domain}}/stages/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retieve stage by ref"
+            meta:
+              id: req_e90ad6b4a6fc47a6be9fae1ef4922d19
+              created: 1796216952924
+              modified: 1796216952924
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952924
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/stages/reorder"
+            name: "reorder stages"
+            meta:
+              id: req_edcabfdc625d48f29980202e5b0dbd10
+              created: 1796216952925
+              modified: 1796216952925
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952925
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order": 1
+                        },
+                        {
+                            "id": 2,
+                            "order": 2
+                        }
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/stages/1/cameras/reorder"
+            name: "reorder stage cameras"
+            meta:
+              id: req_590ade20c1d1454a9d7f6a1fb5b8e4aa
+              created: 1796216952926
+              modified: 1796216952926
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952926
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order": 1
+                        },
+                        {
+                            "id": 2,
+                            "order": 2
+                        }
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - name: "stage-standardOptions"
+            meta:
+              id: fld_da5fbb80dbb54c8688d9bc41baef388d
+              created: 1796216952931
+              modified: 1796216952931
+              sortKey: -1796216952931
+              description: ""
+            children:
+              - url: "{{render_admin_domain}}/stages/1/standard-options"
+                name: "list stage standard options"
+                meta:
+                  id: req_8188c0f90e8d46b19ab81325a374b848
+                  created: 1796216952927
+                  modified: 1796216952927
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952927
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/stages/1/standard-options"
+                name: "connect standard option to stage"
+                meta:
+                  id: req_a1772915ba16456caf69af724efdb27d
+                  created: 1796216952928
+                  modified: 1796216952928
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952928
+                method: POST
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "standardOptionId": 1,
+                        "proxyName": "isVisible",
+                        "value": true
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/stages/1/standard-options/1"
+                name: "update association"
+                meta:
+                  id: req_ce33510857d841d5bc0e7cd80b22277d
+                  created: 1796216952929
+                  modified: 1796216952929
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952929
+                method: PATCH
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "enabled": true,
+                        "proxyName": "isVisible",
+                        "value": false
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/stages/1/standard-options"
+                name: "disconnect standard options from stage"
+                meta:
+                  id: req_6bc75f2309924c41a906cd2731a4fc60
+                  created: 1796216952930
+                  modified: 1796216952930
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952930
+                method: DELETE
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "stageStandardOptionIds": [
+                            1
+                        ]
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
       - name: cameras
         meta:
           id: fld_6c532450140d48d5a28af28b269277ce
@@ -4008,6 +5022,88 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/cameras/reorder"
+            name: "reorder cameras"
+            meta:
+              id: req_f03bc62e6f5b431e8feba2f2b096264f
+              created: 1796216952932
+              modified: 1796216952932
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952932
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order": 1
+                        },
+                        {
+                            "id": 2,
+                            "order": 2
+                        }
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: options
         meta:
           id: fld_55cc98209eb540f8b3fe3e41e7d6f5d2
@@ -4483,6 +5579,75 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/options/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve option by ref"
+            meta:
+              id: req_5d7bf2171c074e3b92351b9192d67fa4
+              created: 1796216952920
+              modified: 1796216952920
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952920
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -5032,6 +6197,88 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/variants/reorder"
+            name: "reorder variants"
+            meta:
+              id: req_dd67df450a8d4e2aaa72bfe56360e2b6
+              created: 1796216952933
+              modified: 1796216952933
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952933
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order": 1
+                        },
+                        {
+                            "id": 2,
+                            "order": 2
+                        }
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: product - stages
         meta:
           id: fld_051b4155be044432b40296a3838ca8c7
@@ -5308,6 +6555,163 @@ collection:
                   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsImlhdCI6MTc3NjY4NzczMywiZXhwIjozMDAwMDAwMDE3NzY2ODc3NDB9.9uwEIqJb8TiOkcyjIToG1XtECg4W2YEpBMSAIpZi5wQ
                 description: ""
                 disabled: false
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/stages"
+            name: "add product stages (correct url)"
+            meta:
+              id: req_ec19a56526394f75bdca98784f5a7d41
+              created: 1796216952936
+              modified: 1796216952936
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952936
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "stages": [
+                        1
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/stages/1/cameras/reorder"
+            name: "reorder product stage cameras"
+            meta:
+              id: req_85d799c1ec364b8f95e2c966a17c0b37
+              created: 1796216952937
+              modified: 1796216952937
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952937
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "items": [
+                        {
+                            "id": 1,
+                            "order": 1
+                        },
+                        {
+                            "id": 2,
+                            "order": 2
+                        }
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -5616,6 +7020,81 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/options/1/metadata"
+            name: "update product option metadata"
+            meta:
+              id: req_e6d42f752a6342da96c4961d9673a10b
+              created: 1796216952934
+              modified: 1796216952934
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952934
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "metadata": {
+                        "key": "val"
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: product - geometry options
         meta:
           id: fld_d4bde3986f2441d28f5221b001afea01
@@ -5836,6 +7315,81 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/geometryOptions/1/metadata"
+            name: "update product geometry option metadata"
+            meta:
+              id: req_af9c58e141414c23b9b858d1716667c2
+              created: 1796216952935
+              modified: 1796216952935
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952935
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "metadata": {
+                        "key": "val"
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -7614,6 +9168,75 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/geometryOptions/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve geometry option by ref"
+            meta:
+              id: req_6f0caea40e2b460d8be04c9715d51f56
+              created: 1796216952919
+              modified: 1796216952919
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952919
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: rangeOptions
         meta:
           id: fld_23a77b9a89f240689858286d395963e3
@@ -9010,6 +10633,81 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/geometry-variants/1/metadata"
+            name: "update geometry variant metadata"
+            meta:
+              id: req_a3eaa49b5776421182367922cdfe730e
+              created: 1796216952918
+              modified: 1796216952918
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952918
+            method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "metadata": {
+                        "key": "val"
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -13034,6 +14732,154 @@ collection:
                     send: true
                     store: true
                   rebuildPath: true
+          - url: "{{render_admin_domain}}/datatables/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve datatable by ref"
+            meta:
+              id: req_6834821a493f4b77937865bb02c0c504
+              created: 1796216952911
+              modified: 1796216952911
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952911
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+              - name: filterField[]
+                value: "Product"
+                disabled: true
+              - name: filterValue[]
+                value: "Urban Duplex"
+                disabled: true
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/datatables/1/duplicate"
+            name: "duplicate datatable"
+            meta:
+              id: req_74ecf292657b44a98dbca22ebc9ce9aa
+              created: 1796216952912
+              modified: 1796216952912
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952912
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "newName": "TEST PLO DATATABLE copy"
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: bundles
         meta:
           id: fld_01de6ee4db55489a9879f1ebe98c4d5d
@@ -15575,6 +17421,210 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/users/1"
+            name: "retrieve user by id"
+            meta:
+              id: req_3d59c3a331ee44d1829b559d5563c81b
+              created: 1796216952904
+              modified: 1796216952904
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952904
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/users/2"
+            name: "update user"
+            meta:
+              id: req_45e3e94da0bb4f138bb1e71079d43b05
+              created: 1796216952905
+              modified: 1796216952905
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952905
+            method: PUT
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "username": "new_username",
+                    "password": "newPassword123"
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/users/2"
+            name: "delete user"
+            meta:
+              id: req_56d235551d644d8f897672fa3be82562
+              created: 1796216952906
+              modified: 1796216952906
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952906
+            method: DELETE
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: Standard options
         meta:
           id: fld_2303de6c512c4f49af8751a9017dfd16
@@ -15925,6 +17975,81 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/standard-options"
+            name: "delete"
+            meta:
+              id: req_971dd3ad808f4b5eb881ad49ccd0ad85
+              created: 1796216952939
+              modified: 1796216952939
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952939
+            method: DELETE
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "standardOptionIds": [
+                        1
+                    ]
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: productStandartOptions
         meta:
           id: fld_68236639212747889bea7712f8a72d6a
@@ -16036,6 +18161,71 @@ collection:
               type: bearer
               token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsImlhdCI6MTc2NzcxMTQzNiwiZXhwIjoxNzY3NzExNzM2fQ.SMIjpvNIGKh_4R-3_DYKEDN_2vC2ONczgECjan4X0dk
               prefix: bearer
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/products/1/standard-options"
+            name: "list product standard options"
+            meta:
+              id: req_cde2e7ab1acb4b87956686557d949cad
+              created: 1796216952938
+              modified: 1796216952938
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952938
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -18883,6 +21073,154 @@ collection:
                     send: true
                     store: true
                   rebuildPath: true
+              - url: "{{render_admin_domain}}/configurators/1/default-playcanvas-version"
+                name: "set default version"
+                meta:
+                  id: req_c8d8ac15eb0f47068b3a84997aca2f14
+                  created: 1796216952914
+                  modified: 1796216952914
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952914
+                method: PATCH
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "versionId": 1
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+          - url: "{{render_admin_domain}}/configurators/by-ref/00000000-0000-0000-0000-000000000000"
+            name: "retrieve by ref"
+            meta:
+              id: req_671768b9236340d39292cf87cb09d95a
+              created: 1796216952913
+              modified: 1796216952913
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952913
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+              - name: serialize
+                value: "true"
+                disabled: false
+              - name: view
+                value: "full"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: import csv
         meta:
           id: fld_49face68d95143fe8a246b25e1112df3
@@ -19047,6 +21385,84 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
+          - url: "{{render_admin_domain}}/import/product-materials"
+            name: "import product materials"
+            meta:
+              id: req_5f64fc7473cd4914868c73029b392bbe
+              created: 1796216952940
+              modified: 1796216952940
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952940
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: csvFile
+                  disabled: false
+                  fileName: ""
+                  type: file
+                - name: configuratorId
+                  value: "8"
+                  disabled: false
+                  type: text
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: multipart/form-data
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
       - name: pricing
         meta:
           id: fld_bc9b16260b2b42a3b0587610d14d42d2
@@ -19167,6 +21583,205 @@ collection:
                 value: insomnia/12.3.1
                 description: ""
                 disabled: false
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/export/options/csv"
+            name: "export organization options csv"
+            meta:
+              id: req_fd6b0ca0c36b470282744c6a9ff6e2f2
+              created: 1796216952915
+              modified: 1796216952915
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952915
+            method: GET
+            parameters:
+              - name: organizationId
+                value: "1"
+                disabled: false
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/export/options/1/variants/csv"
+            name: "export option variants csv"
+            meta:
+              id: req_c0cf24df2a86415683bf18344c4115a6
+              created: 1796216952916
+              modified: 1796216952916
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952916
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/export/configurators/1/proxy-options/csv"
+            name: "export configurator proxy options csv"
+            meta:
+              id: req_c67b454fc354485bb749fa7e9dbd15d8
+              created: 1796216952917
+              modified: 1796216952917
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952917
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -19505,6 +22120,2353 @@ collection:
                   })
                 };
 
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: "organization - settings"
+        meta:
+          id: fld_745cd7ef222a498bb8ee6e50554489c1
+          created: 1796216952943
+          modified: 1796216952943
+          sortKey: -1796216952943
+          description: ""
+        children:
+          - url: "{{render_admin_domain}}/organizationSettings/1"
+            name: "retrieve organization settings"
+            meta:
+              id: req_79222ba42bec43a79a9f70367947f2c0
+              created: 1796216952941
+              modified: 1796216952941
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952941
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/organizationSettings/1"
+            name: "update organization settings"
+            meta:
+              id: req_849d3bed69da4d8d9f7e0a8798b68738
+              created: 1796216952942
+              modified: 1796216952942
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952942
+            method: PUT
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "mode": "byoc",
+                    "byocDeploymentId": "client-a",
+                    "renderApiUrl": "https://render.client-a.example.com",
+                    "renderApiToken": "secret-token",
+                    "studioApiUrl": null,
+                    "studioApiToken": null,
+                    "simulationApiUrl": null,
+                    "simulationApiToken": null
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: "permissions"
+        meta:
+          id: fld_1928624325354af09ad7876ed4a84b07
+          created: 1796216952953
+          modified: 1796216952953
+          sortKey: -1796216952953
+          description: ""
+        children:
+          - url: "{{render_admin_domain}}/permissions"
+            name: "list permissions"
+            meta:
+              id: req_2f57da65e6cd4a8b83d60984832b873a
+              created: 1796216952944
+              modified: 1796216952944
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952944
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - name: "permissionGroups"
+            meta:
+              id: fld_fa888c18ce834d5bbfd4c92e0b221dec
+              created: 1796216952952
+              modified: 1796216952952
+              sortKey: -1796216952952
+              description: ""
+            children:
+              - url: "{{render_admin_domain}}/permissionGroups"
+                name: "create permission group"
+                meta:
+                  id: req_970a0e7413854eaf9c874e55fc09bca7
+                  created: 1796216952945
+                  modified: 1796216952945
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952945
+                method: POST
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "name": "Editors",
+                        "description": "Can edit products and options",
+                        "permissionIds": [
+                            1,
+                            2
+                        ]
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups"
+                name: "list permission groups"
+                meta:
+                  id: req_f422903b278a4966848aa655c4506d9f
+                  created: 1796216952946
+                  modified: 1796216952946
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952946
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups/1"
+                name: "retrieve permission group"
+                meta:
+                  id: req_2f51af4b8828487fb7a19f238f33bbac
+                  created: 1796216952947
+                  modified: 1796216952947
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952947
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups/1"
+                name: "update permission group"
+                meta:
+                  id: req_1cd299ca3146481d8a76d200f52c4e46
+                  created: 1796216952948
+                  modified: 1796216952948
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952948
+                method: PUT
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "name": "Editors upd",
+                        "permissionIds": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups/1"
+                name: "delete permission group"
+                meta:
+                  id: req_28e1ec27f3a54e66a1361f376a5ed65d
+                  created: 1796216952949
+                  modified: 1796216952949
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952949
+                method: DELETE
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups/1/permissions"
+                name: "add permissions to group"
+                meta:
+                  id: req_cff73a0fc2bd49db934494c407969c2c
+                  created: 1796216952950
+                  modified: 1796216952950
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952950
+                method: POST
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "permissionIds": [
+                            3
+                        ]
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/permissionGroups/1/permissions"
+                name: "remove permissions from group"
+                meta:
+                  id: req_04ff13e09def415581f5efa2844ed061
+                  created: 1796216952951
+                  modified: 1796216952951
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952951
+                method: DELETE
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "permissionIds": [
+                            3
+                        ]
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+      - name: "file-storage"
+        meta:
+          id: fld_8e5e70bd6bf24f15b50435d5ac34d68b
+          created: 1796216952968
+          modified: 1796216952968
+          sortKey: -1796216952968
+          description: ""
+        children:
+          - name: "files"
+            meta:
+              id: fld_c73ce66bb04a4a858bb51035ffac6594
+              created: 1796216952960
+              modified: 1796216952960
+              sortKey: -1796216952960
+              description: ""
+            children:
+              - url: "{{render_admin_domain}}/organizations/1/files"
+                name: "upload files"
+                meta:
+                  id: req_9c3eea95c2ef4cda9e7779f8b88e85da
+                  created: 1796216952954
+                  modified: 1796216952954
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952954
+                method: POST
+                body:
+                  mimeType: multipart/form-data
+                  params:
+                    - name: files
+                      disabled: false
+                      fileName: ""
+                      type: file
+                    - name: folderId
+                      value: "00000000-0000-0000-0000-000000000000"
+                      disabled: true
+                      type: text
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: multipart/form-data
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/files"
+                name: "list files"
+                meta:
+                  id: req_f9e11078814145cb8af3b35fdafc9010
+                  created: 1796216952955
+                  modified: 1796216952955
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952955
+                method: GET
+                parameters:
+                  - name: page
+                    value: "1"
+                    disabled: false
+                  - name: pageSize
+                    value: "25"
+                    disabled: false
+                  - name: folderId
+                    value: "null"
+                    disabled: true
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/files/00000000-0000-0000-0000-000000000000"
+                name: "retrieve file"
+                meta:
+                  id: req_d75dca377f51458dafc45f908e445822
+                  created: 1796216952956
+                  modified: 1796216952956
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952956
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/files/00000000-0000-0000-0000-000000000000"
+                name: "update file"
+                meta:
+                  id: req_2d9a20ea33ef496aba6287f298566254
+                  created: 1796216952957
+                  modified: 1796216952957
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952957
+                method: PATCH
+                body:
+                  mimeType: multipart/form-data
+                  params:
+                    - name: name
+                      value: "renamed.png"
+                      disabled: false
+                      type: text
+                    - name: file
+                      disabled: true
+                      fileName: ""
+                      type: file
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: multipart/form-data
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/files/00000000-0000-0000-0000-000000000000/move"
+                name: "move file"
+                meta:
+                  id: req_d41b6fbaf9514855b928d99cd9898f56
+                  created: 1796216952958
+                  modified: 1796216952958
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952958
+                method: PATCH
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "folderId": null
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/files/00000000-0000-0000-0000-000000000000"
+                name: "delete file"
+                meta:
+                  id: req_33e5b7b74650432a84c5f98f364e5a7e
+                  created: 1796216952959
+                  modified: 1796216952959
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952959
+                method: DELETE
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+          - name: "folders"
+            meta:
+              id: fld_b39a5f38028b4bb19e4aa694f99bf37d
+              created: 1796216952967
+              modified: 1796216952967
+              sortKey: -1796216952967
+              description: ""
+            children:
+              - url: "{{render_admin_domain}}/organizations/1/folders"
+                name: "create folder"
+                meta:
+                  id: req_377b8c0a93254fe89909c50a197e5a80
+                  created: 1796216952961
+                  modified: 1796216952961
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952961
+                method: POST
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "name": "Textures",
+                        "parentFolderId": null
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/folders"
+                name: "list folders"
+                meta:
+                  id: req_d492ea79c58148c9ba2a5d3e30677c08
+                  created: 1796216952962
+                  modified: 1796216952962
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952962
+                method: GET
+                parameters:
+                  - name: view
+                    value: "level"
+                    disabled: false
+                  - name: parentFolderId
+                    value: "00000000-0000-0000-0000-000000000000"
+                    disabled: true
+                  - name: page
+                    value: "1"
+                    disabled: true
+                  - name: pageSize
+                    value: "25"
+                    disabled: true
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/folders/00000000-0000-0000-0000-000000000000"
+                name: "retrieve folder"
+                meta:
+                  id: req_3dcbd43b78124b4eafbacab6f4aca1fa
+                  created: 1796216952963
+                  modified: 1796216952963
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952963
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/folders/00000000-0000-0000-0000-000000000000"
+                name: "update folder"
+                meta:
+                  id: req_2bf7f4987af64ffaa7ced47e31c90798
+                  created: 1796216952964
+                  modified: 1796216952964
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952964
+                method: PATCH
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "name": "Textures upd"
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/folders/00000000-0000-0000-0000-000000000000/move"
+                name: "move folder"
+                meta:
+                  id: req_824c6446b6d741cd861f4997cb20c77f
+                  created: 1796216952965
+                  modified: 1796216952965
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952965
+                method: PATCH
+                body:
+                  mimeType: application/json
+                  text: |-
+                    {
+                        "parentFolderId": null
+                    }
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                  - name: Content-Type
+                    value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/organizations/1/folders/00000000-0000-0000-0000-000000000000"
+                name: "delete folder"
+                meta:
+                  id: req_982a5eaaabc445d79321874f6c004032
+                  created: 1796216952966
+                  modified: 1796216952966
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796216952966
+                method: DELETE
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+      - name: "import-jobs"
+        meta:
+          id: fld_0c72f6d6268641b6b31f3757102fc12a
+          created: 1796216952975
+          modified: 1796216952975
+          sortKey: -1796216952975
+          description: ""
+        children:
+          - url: "{{render_admin_domain}}/import/jobs"
+            name: "create import job (create)"
+            meta:
+              id: req_f713f8446c14485998d3ba93672aa664
+              created: 1796216952969
+              modified: 1796216952969
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952969
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "organizationId": 1,
+                    "type": "create",
+                    "payload": {
+                        "items": [
+                            {
+                                "optionName": "Fabric",
+                                "optionType": "material",
+                                "variantName": "Blue",
+                                "variantEnabled": true,
+                                "metadata": {
+                                    "key": "val"
+                                }
+                            }
+                        ],
+                        "dryRun": true,
+                        "prune": false,
+                        "overwriteMetadata": false,
+                        "fullReplaceVariants": false
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/import/jobs"
+            name: "create import job (connect)"
+            meta:
+              id: req_6ab8024670c64e7181cdbca32a51b2c5
+              created: 1796216952970
+              modified: 1796216952970
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952970
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "organizationId": 1,
+                    "type": "connect",
+                    "payload": {
+                        "targetEntity": "configurator",
+                        "targetEntityId": 1,
+                        "input": [
+                            {
+                                "proxyName": "UI_Color",
+                                "optionIds": [
+                                    1,
+                                    2
+                                ],
+                                "proxyType": "material",
+                                "enabled": true
+                            }
+                        ],
+                        "dryRun": true,
+                        "prune": false,
+                        "overwriteMetadata": false
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/import/jobs"
+            name: "create import job (org_transfer)"
+            meta:
+              id: req_346800d947f44465a46b753d7dac38b0
+              created: 1796216952971
+              modified: 1796216952971
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952971
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                    "organizationId": 1,
+                    "type": "org_transfer",
+                    "payload": {
+                        "sourceOrganizationId": 1,
+                        "targetOrganizationId": 2,
+                        "entities": [
+                            "options",
+                            "stages",
+                            "products",
+                            "projects",
+                            "configurators",
+                            "datatables"
+                        ],
+                        "onConflict": "abort",
+                        "dryRun": true,
+                        "copyFiles": false
+                    }
+                }
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/import/jobs/from-csv"
+            name: "create import job from csv"
+            meta:
+              id: req_832b105e1cae4fb2b4efe65e2b70e827
+              created: 1796216952972
+              modified: 1796216952972
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952972
+            method: POST
+            body:
+              mimeType: multipart/form-data
+              params:
+                - name: csvFile
+                  disabled: false
+                  fileName: ""
+                  type: file
+                - name: type
+                  value: "create"
+                  disabled: false
+                  type: text
+                - name: organizationId
+                  value: "1"
+                  disabled: false
+                  type: text
+                - name: targetEntityId
+                  value: "1"
+                  disabled: true
+                  type: text
+                - name: sourceJobId
+                  value: "1"
+                  disabled: true
+                  type: text
+                - name: dryRun
+                  value: "true"
+                  disabled: false
+                  type: text
+                - name: prune
+                  value: "false"
+                  disabled: false
+                  type: text
+                - name: overwriteMetadata
+                  value: "false"
+                  disabled: false
+                  type: text
+                - name: fullReplaceVariants
+                  value: "false"
+                  disabled: false
+                  type: text
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+              - name: Content-Type
+                value: multipart/form-data
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/import/jobs/1"
+            name: "retrieve import job"
+            meta:
+              id: req_048da9dd97de4ea28e9b6221bc396db5
+              created: 1796216952973
+              modified: 1796216952973
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952973
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/import/jobs/1/retry"
+            name: "retry import job"
+            meta:
+              id: req_ff311dce4fb749158ac5f4019f24da66
+              created: 1796216952974
+              modified: 1796216952974
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952974
+            method: POST
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: "pricing-v2"
+        meta:
+          id: fld_11785ae3b610419d9a619384360dfc97
+          created: 1796216952979
+          modified: 1796216952979
+          sortKey: -1796216952979
+          description: ""
+        children:
+          - url: "{{render_admin_domain}}/pricing-v2/resolve"
+            name: "resolve price"
+            meta:
+              id: req_817ecd82e2754da4a44f2de11fe3ac53
+              created: 1796216952976
+              modified: 1796216952976
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952976
+            method: GET
+            parameters:
+              - name: sku
+                value: "VAN-URSTD-SB/2DW/UG/X-105W-56H-50D-HDL-HPL"
+                disabled: false
+              - name: widthCm
+                value: "105"
+                disabled: true
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/pricing-v2/cache/stats"
+            name: "cache stats"
+            meta:
+              id: req_30f0ac3899474ae2b1735ca9fdefef22
+              created: 1796216952977
+              modified: 1796216952977
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952977
+            method: GET
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/pricing-v2/cache/invalidate"
+            name: "invalidate cache"
+            meta:
+              id: req_86f6b7e7a5d842fa9c943ec96399c049
+              created: 1796216952978
+              modified: 1796216952978
+              isPrivate: false
+              description: ""
+              sortKey: -1796216952978
+            method: POST
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: |
+                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                const username = insomnia.variables.get("render_admin_username");
+                const password = insomnia.variables.get("render_admin_password");
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
