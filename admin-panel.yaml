@@ -20937,6 +20937,71 @@ collection:
               sortKey: -1784622679897
               description: ""
             children:
+              - url: "{{render_admin_domain}}/configurators/1/playcanvas-versions/by-ref/00000000-0000-0000-0000-000000000000"
+                name: "retrieve by ref"
+                meta:
+                  id: req_cd3a1fbc0caa46a58855d107454f071f
+                  created: 1796218176287
+                  modified: 1796218176287
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796218176287
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: |
+                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
+                    const username = insomnia.variables.get("render_admin_username");
+                    const password = insomnia.variables.get("render_admin_password");
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+                    insomnia.sendRequest(loginRequest, function (err, response) {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
               - url: "{{render_admin_domain}}/configurators/1/playcanvas-versions/1"
                 name: "delete "
                 meta:
