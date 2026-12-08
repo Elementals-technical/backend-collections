@@ -21,19 +21,23 @@ collection:
           created: 1764496106025
           modified: 1764496106025
           sortKey: -1764496102611
-          description: Управление токенами организации через JWT пользователя. organizationId обязателен при создании.
-            permissionIds — ID из permissions / list permissions. Секрет возвращается только при создании. PATCH заменяет
-            переданный список прав; DELETE отзывает ключ.
+          description: Управление токенами организации через JWT пользователя.
+            organizationId обязателен при создании. permissionIds — ID из
+            permissions / list permissions. Секрет возвращается только при
+            создании. PATCH заменяет переданный список прав; DELETE отзывает
+            ключ.
         children:
-          - url: '{{render_admin_domain}}/static-auth-tokens'
+          - url: "{{render_admin_domain}}/static-auth-tokens"
             name: create token
             meta:
               id: req_760cd4b7b8734fe0821cc70b74851c76
               created: 1764496106027
               modified: 1796642821454
               isPrivate: false
-              description: Создание токена в api_token_org_id. api_token_permission_ids — JSON-массив ID permissions.
-                expiresAt — null либо будущая дата ISO. ID и секрет ответа сохраняются в api_token_id и api_token_secret.
+              description: Создание токена в api_token_org_id. api_token_permission_ids —
+                JSON-массив ID permissions. expiresAt — null либо будущая дата
+                ISO. ID и секрет ответа сохраняются в api_token_id и
+                api_token_secret.
               sortKey: -1764496102610
             method: POST
             body:
@@ -53,13 +57,19 @@ collection:
             authentication:
               type: bearer
               disabled: false
-              token: '{{render_admin_token}}'
-              prefix: ''
+              token: "{{render_admin_token}}"
+              prefix: ""
             scripts:
-              preRequest: |
-                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
-                const username = insomnia.variables.get("render_admin_username");
-                const password = insomnia.variables.get("render_admin_password");
+              preRequest: >
+                const loginEndpoint =
+                insomnia.variables.get("render_admin_domain") + "/login";
+
+                const username =
+                insomnia.variables.get("render_admin_username");
+
+                const password =
+                insomnia.variables.get("render_admin_password");
+
 
                 const loginRequest = {
                   method: "POST",
@@ -72,6 +82,7 @@ collection:
                     password
                   })
                 };
+
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -108,15 +119,17 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
-          - url: '{{render_admin_domain}}/static-auth-tokens?organizationId={{api_token_org_id}}&page=1&pageSize=25&includeRevoked=true'
+          - url: "{{render_admin_domain}}/static-auth-tokens?organizationId={{api_token_org\
+              _id}}&page=1&pageSize=25&includeRevoked=true"
             name: list tokens
             meta:
               id: req_33a829fbe35b48a5ae3eeb47a5e21a45
               created: 1764496106028
               modified: 1796642821454
               isPrivate: false
-              description: Список токенов организации с permissions и статусом. includeRevoked=true включает отозванные
-                ключи. Секреты не возвращаются.
+              description: Список токенов организации с permissions и статусом.
+                includeRevoked=true включает отозванные ключи. Секреты не
+                возвращаются.
               sortKey: -1764496102609
             method: GET
             headers:
@@ -125,13 +138,19 @@ collection:
             authentication:
               type: bearer
               disabled: false
-              token: '{{render_admin_token}}'
-              prefix: ''
+              token: "{{render_admin_token}}"
+              prefix: ""
             scripts:
-              preRequest: |
-                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
-                const username = insomnia.variables.get("render_admin_username");
-                const password = insomnia.variables.get("render_admin_password");
+              preRequest: >
+                const loginEndpoint =
+                insomnia.variables.get("render_admin_domain") + "/login";
+
+                const username =
+                insomnia.variables.get("render_admin_username");
+
+                const password =
+                insomnia.variables.get("render_admin_password");
+
 
                 const loginRequest = {
                   method: "POST",
@@ -144,6 +163,7 @@ collection:
                     password
                   })
                 };
+
 
                 insomnia.sendRequest(loginRequest, function (err, response) {
                   if (err) {
@@ -174,16 +194,100 @@ collection:
                 send: true
                 store: true
               rebuildPath: true
-          - url: '{{render_admin_domain}}/static-auth-tokens/{{api_token_id}}'
+          - url: "{{render_admin_domain}}/static-auth-tokens/{{api_token_id}}"
+            name: revoke token
+            meta:
+              id: req_9727560fc4fd48289c6835a5825ec797
+              created: 1764496106029
+              modified: 1796642821454
+              isPrivate: false
+              description: Отзывает ключ api_token_id. Запись сохраняется в списке с
+                includeRevoked=true; ключ больше не принимается.
+              sortKey: -1764496102607
+            method: DELETE
+            headers:
+              - name: Authorization
+                value: Bearer {{render_admin_token}}
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{render_admin_token}}"
+              prefix: ""
+            scripts:
+              preRequest: >
+                const loginEndpoint =
+                insomnia.variables.get("render_admin_domain") + "/login";
+
+                const username =
+                insomnia.variables.get("render_admin_username");
+
+                const password =
+                insomnia.variables.get("render_admin_password");
+
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{render_admin_domain}}/static-auth-tokens/{{api_token_id}}"
             name: update token
             meta:
               id: req_5494e9bd3d74411cbc2b531ff2c36bad
               created: 1796642821454
               modified: 1796642821454
-              description: Изменение name, permissionIds, expiresAt. Переданный permissionIds полностью заменяет права;
-                пропущенные поля сохраняются. Организация неизменна. Для legacy разрешены только name и expiresAt.
+              isPrivate: false
+              description: Изменение name, permissionIds, expiresAt. Переданный permissionIds
+                полностью заменяет права; пропущенные поля сохраняются.
+                Организация неизменна. Для legacy разрешены только name и
+                expiresAt.
               sortKey: -1764496102608
             method: PATCH
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "API token",
+                  "permissionIds": {{api_token_permission_ids}},
+                  "expiresAt": null
+                }
             headers:
               - name: Accept
                 value: application/json
@@ -193,6 +297,52 @@ collection:
                 value: application/json
             authentication:
               type: none
+            scripts:
+              preRequest: >
+                const loginEndpoint =
+                insomnia.variables.get("render_admin_domain") + "/login";
+
+                const username =
+                insomnia.variables.get("render_admin_username");
+
+                const password =
+                insomnia.variables.get("render_admin_password");
+
+
+                const loginRequest = {
+                  method: "POST",
+                  url: loginEndpoint,
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    username,
+                    password
+                  })
+                };
+
+
+                insomnia.sendRequest(loginRequest, function (err, response) {
+                  if (err) {
+                    console.log("Error while logging in:", err);
+                    return;
+                  }
+
+                  try {
+                    const json = JSON.parse(response.body);
+                    const token = json.token;
+
+                    if (!token) {
+                      console.log("No token found in login response");
+                      return;
+                    }
+
+                    insomnia.environment.set("render_admin_token", token);
+                    console.log("Login successful, token saved");
+                  } catch (e) {
+                    console.log("Failed to parse login response:", e);
+                  }
+                });
             settings:
               renderRequestBody: true
               encodeUrl: true
@@ -200,119 +350,6 @@ collection:
               cookies:
                 send: false
                 store: false
-              rebuildPath: true
-            scripts:
-              preRequest: |
-                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
-                const username = insomnia.variables.get("render_admin_username");
-                const password = insomnia.variables.get("render_admin_password");
-
-                const loginRequest = {
-                  method: "POST",
-                  url: loginEndpoint,
-                  headers: {
-                    "Content-Type": "application/json"
-                  },
-                  body: JSON.stringify({
-                    username,
-                    password
-                  })
-                };
-
-                insomnia.sendRequest(loginRequest, function (err, response) {
-                  if (err) {
-                    console.log("Error while logging in:", err);
-                    return;
-                  }
-
-                  try {
-                    const json = JSON.parse(response.body);
-                    const token = json.token;
-
-                    if (!token) {
-                      console.log("No token found in login response");
-                      return;
-                    }
-
-                    insomnia.environment.set("render_admin_token", token);
-                    console.log("Login successful, token saved");
-                  } catch (e) {
-                    console.log("Failed to parse login response:", e);
-                  }
-                });
-            body:
-              mimeType: application/json
-              text: |-
-                {
-                  "name": "API token",
-                  "permissionIds": {{api_token_permission_ids}},
-                  "expiresAt": null
-                }
-          - url: '{{render_admin_domain}}/static-auth-tokens/{{api_token_id}}'
-            name: revoke token
-            meta:
-              id: req_9727560fc4fd48289c6835a5825ec797
-              created: 1764496106029
-              modified: 1796642821454
-              isPrivate: false
-              description: Отзывает ключ api_token_id. Запись сохраняется в списке с includeRevoked=true; ключ больше
-                не принимается.
-              sortKey: -1764496102607
-            method: DELETE
-            headers:
-              - name: Authorization
-                value: Bearer {{render_admin_token}}
-            authentication:
-              type: bearer
-              disabled: false
-              token: '{{render_admin_token}}'
-              prefix: ''
-            scripts:
-              preRequest: |
-                const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
-                const username = insomnia.variables.get("render_admin_username");
-                const password = insomnia.variables.get("render_admin_password");
-
-                const loginRequest = {
-                  method: "POST",
-                  url: loginEndpoint,
-                  headers: {
-                    "Content-Type": "application/json"
-                  },
-                  body: JSON.stringify({
-                    username,
-                    password
-                  })
-                };
-
-                insomnia.sendRequest(loginRequest, function (err, response) {
-                  if (err) {
-                    console.log("Error while logging in:", err);
-                    return;
-                  }
-
-                  try {
-                    const json = JSON.parse(response.body);
-                    const token = json.token;
-
-                    if (!token) {
-                      console.log("No token found in login response");
-                      return;
-                    }
-
-                    insomnia.environment.set("render_admin_token", token);
-                    console.log("Login successful, token saved");
-                  } catch (e) {
-                    console.log("Failed to parse login response:", e);
-                  }
-                });
-            settings:
-              renderRequestBody: true
-              encodeUrl: true
-              followRedirects: global
-              cookies:
-                send: true
-                store: true
               rebuildPath: true
       - name: auth
         meta:
@@ -21307,71 +21344,6 @@ collection:
               sortKey: -1784622679897
               description: ""
             children:
-              - url: "{{render_admin_domain}}/configurators/1/playcanvas-versions/by-ref/00000000-0000-0000-0000-000000000000"
-                name: "retrieve by ref"
-                meta:
-                  id: req_cd3a1fbc0caa46a58855d107454f071f
-                  created: 1796218176287
-                  modified: 1796218176287
-                  isPrivate: false
-                  description: ""
-                  sortKey: -1796218176287
-                method: GET
-                headers:
-                  - name: Authorization
-                    value: Bearer {{render_admin_token}}
-                authentication:
-                  type: bearer
-                  disabled: false
-                  token: "{{render_admin_token}}"
-                  prefix: ""
-                scripts:
-                  preRequest: |
-                    const loginEndpoint = insomnia.variables.get("render_admin_domain") + "/login";
-                    const username = insomnia.variables.get("render_admin_username");
-                    const password = insomnia.variables.get("render_admin_password");
-
-                    const loginRequest = {
-                      method: "POST",
-                      url: loginEndpoint,
-                      headers: {
-                        "Content-Type": "application/json"
-                      },
-                      body: JSON.stringify({
-                        username,
-                        password
-                      })
-                    };
-
-                    insomnia.sendRequest(loginRequest, function (err, response) {
-                      if (err) {
-                        console.log("Error while logging in:", err);
-                        return;
-                      }
-
-                      try {
-                        const json = JSON.parse(response.body);
-                        const token = json.token;
-
-                        if (!token) {
-                          console.log("No token found in login response");
-                          return;
-                        }
-
-                        insomnia.environment.set("render_admin_token", token);
-                        console.log("Login successful, token saved");
-                      } catch (e) {
-                        console.log("Failed to parse login response:", e);
-                      }
-                    });
-                settings:
-                  renderRequestBody: true
-                  encodeUrl: true
-                  followRedirects: global
-                  cookies:
-                    send: true
-                    store: true
-                  rebuildPath: true
               - url: "{{render_admin_domain}}/configurators/1/playcanvas-versions/1"
                 name: "delete "
                 meta:
@@ -21529,6 +21501,80 @@ collection:
                     value: Bearer {{render_admin_token}}
                   - name: Content-Type
                     value: application/json
+                authentication:
+                  type: bearer
+                  disabled: false
+                  token: "{{render_admin_token}}"
+                  prefix: ""
+                scripts:
+                  preRequest: >
+                    const loginEndpoint =
+                    insomnia.variables.get("render_admin_domain") + "/login";
+
+                    const username =
+                    insomnia.variables.get("render_admin_username");
+
+                    const password =
+                    insomnia.variables.get("render_admin_password");
+
+
+                    const loginRequest = {
+                      method: "POST",
+                      url: loginEndpoint,
+                      headers: {
+                        "Content-Type": "application/json"
+                      },
+                      body: JSON.stringify({
+                        username,
+                        password
+                      })
+                    };
+
+
+                    insomnia.sendRequest(loginRequest, function (err, response)
+                    {
+                      if (err) {
+                        console.log("Error while logging in:", err);
+                        return;
+                      }
+
+                      try {
+                        const json = JSON.parse(response.body);
+                        const token = json.token;
+
+                        if (!token) {
+                          console.log("No token found in login response");
+                          return;
+                        }
+
+                        insomnia.environment.set("render_admin_token", token);
+                        console.log("Login successful, token saved");
+                      } catch (e) {
+                        console.log("Failed to parse login response:", e);
+                      }
+                    });
+                settings:
+                  renderRequestBody: true
+                  encodeUrl: true
+                  followRedirects: global
+                  cookies:
+                    send: true
+                    store: true
+                  rebuildPath: true
+              - url: "{{render_admin_domain}}/configurators/1/playcanvas-versions/by-ref/000000\
+                  00-0000-0000-0000-000000000000"
+                name: retrieve by ref
+                meta:
+                  id: req_cd3a1fbc0caa46a58855d107454f071f
+                  created: 1796218176287
+                  modified: 1796218176287
+                  isPrivate: false
+                  description: ""
+                  sortKey: -1796218176287
+                method: GET
+                headers:
+                  - name: Authorization
+                    value: Bearer {{render_admin_token}}
                 authentication:
                   type: bearer
                   disabled: false
@@ -25157,8 +25203,8 @@ environments:
     render_admin_password: RmxJ8UjtE3aY4czn
     api_token_org_id: 0
     api_token_id: 0
-    api_token_permission_ids: '[]'
-    api_token_secret: ''
+    api_token_permission_ids: "[]"
+    api_token_secret: ""
   subEnvironments:
     - name: local
       meta:
