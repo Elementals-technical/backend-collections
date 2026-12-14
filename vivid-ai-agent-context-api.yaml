@@ -1,0 +1,1413 @@
+type: collection.insomnia.rest/5.0
+schema_version: '5.1'
+name: AI Agent Context API
+meta:
+  id: wrk_d8127d566bc44e28aa39505edd44bf80
+  created: 1797258684992
+  modified: 1797258684992
+  description: |-
+    API продуктового контекста агентов. Авторизация Context API пока отключена.
+    1. Укажите context_api_domain (включая /ai-agent-context-api).
+    2. Для sync заполните organization_id; Build token хранится только в .env сервера.
+    3. sync сохраняет resource_id и sync_run_id. В списках включайте нужные фильтры во вкладке Parameters.
+    4. UUID выбранной строки списка скопируйте в соответствующую переменную для retrieve/delete. ID не выбираются автоматически.
+    Collection содержит только существующие маршруты API. Project, PropertyValue, raw и external CRUD не добавлены.
+collection:
+- name: ai-agent-context-api
+  meta:
+    id: fld_6104633e2ece4c9aa482c6990153d2ef
+    created: 1797258684992
+    modified: 1797258684992
+    sortKey: 0
+    description: |-
+      API продуктового контекста агентов. Авторизация Context API пока отключена.
+      1. Укажите context_api_domain (включая /ai-agent-context-api).
+      2. Для sync заполните organization_id; Build token хранится только в .env сервера.
+      3. sync сохраняет resource_id и sync_run_id. В списках включайте нужные фильтры во вкладке Parameters.
+      4. UUID выбранной строки списка скопируйте в соответствующую переменную для retrieve/delete. ID не выбираются автоматически.
+      Collection содержит только существующие маршруты API. Project, PropertyValue, raw и external CRUD не добавлены.
+  children:
+  - name: sync
+    meta:
+      id: fld_6239fd9fcbb8412daed438a6d55568dd
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 0
+      description: Ручной Build-only sync. Все обращения к Build делает сервер через GET. SyncRecord и External не имеют публичных
+        endpoints.
+    children:
+    - url: '{{context_api_domain}}/data-resources/sync'
+      name: sync data resource by organization
+      meta:
+        id: req_8b8ff206e7b14caa80530acd61a45c17
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: Полностью читает Build и применяет изменения к общему ресурсу организации. При необходимости создаёт
+          Client и DataResource. Запрос ожидает окончания. 200 — успех; 409 — активный sync/конфликт; 502 — чтение Build;
+          503 — источник не настроен. Сохраняет sync_run_id и resource_id; при ошибке сохраняет runId, если он возвращён.
+          BUILD_API_BASE_URL и BUILD_API_TOKEN задаются в .env сервера, не в коллекции.
+      method: POST
+      body:
+        mimeType: application/json
+        text: |-
+          {
+            "organizationId": {{organization_id}}
+          }
+      headers:
+      - name: Accept
+        value: application/json
+      - name: Content-Type
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("organization_id") ?? "").trim();
+          const id = Number(value);
+          if (!/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(id) || id > 2147483647) {
+            throw new Error("Укажите положительный числовой organization_id организации Build в окружении коллекции.");
+          }
+        afterResponse: |-
+          const body = insomnia.response.json();
+          if (insomnia.response.status === 200) {
+            if (body.id) insomnia.environment.set("sync_run_id", body.id);
+            if (body.resourceId) insomnia.environment.set("resource_id", body.resourceId);
+          } else {
+            const error = Array.isArray(body.errors) ? body.errors.find(item => item.runId) : undefined;
+            if (error) insomnia.environment.set("sync_run_id", error.runId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/sync-runs'
+      name: list sync runs
+      meta:
+        id: req_c9bd022073f74547b1255e9085873662
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 { rows, count }. История и активные запуски, новые первыми. organizationId — необязательный фильтр.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: organizationId
+        value: '{{organization_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/sync-runs/{{sync_run_id}}'
+      name: retrieve sync run
+      meta:
+        id: req_bde16fe8a869450b95d73132fc0db629
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Статус loading / processing / succeeded / failed, resourceId, issues и stats по сущностям. 404 — запуск
+          не найден.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("sync_run_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID sync_run_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("sync_run_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: clients
+    meta:
+      id: fld_7ccc14ff293c4bc6b5317490e0abc2d6
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 1
+      description: Один клиент на организацию. Удаление с ресурсом возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/clients'
+      name: list clients
+      meta:
+        id: req_9c9b5fd987064b139caf5db0f9a4c102
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в client_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: organizationId
+        value: '{{organization_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/clients/{{client_id}}'
+      name: retrieve client
+      meta:
+        id: req_fec22d8270ef4ec3a08fd1e0a9ffcac0
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("client_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID client_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("client_id", body.id);
+            if (body.organizationId != null) insomnia.environment.set("organization_id", body.organizationId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/clients/{{client_id}}'
+      name: delete client
+      meta:
+        id: req_bd245306ab094a02b2e2603269286ae0
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("client_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID client_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: data-resources
+    meta:
+      id: fld_d773230b86c6491b87893f6f4b2ca09b
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 2
+      description: Один общий ресурс клиента. Удаление с продуктовыми данными возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/data-resources'
+      name: list data-resources
+      meta:
+        id: req_46f24bb347c94a60b6c1c644a300717e
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в resource_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: clientId
+        value: '{{client_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/data-resources/{{resource_id}}'
+      name: retrieve data resource
+      meta:
+        id: req_b570cb438ac349e9a7031dfe4ec6f9e7
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("resource_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID resource_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("resource_id", body.id);
+            if (body.clientId != null) insomnia.environment.set("client_id", body.clientId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/data-resources/{{resource_id}}'
+      name: delete data resource
+      meta:
+        id: req_cd5df2bb77a5436ebfd46406b9f87c45
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("resource_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID resource_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: products
+    meta:
+      id: fld_4622bfdc5bc1431eab0a5c5f0b11ea6d
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 3
+      description: Build Product. Project и PropertyValue отложены. Удаление используемого продукта возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/products'
+      name: list products
+      meta:
+        id: req_9f3f68f4d97243b2b4dee4399db6d03c
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в product_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/products/{{product_id}}'
+      name: retrieve product
+      meta:
+        id: req_47ed1797e632422484ce275bc21f3b6f
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("product_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID product_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("product_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/products/{{product_id}}'
+      name: delete product
+      meta:
+        id: req_f5ee6ca9e8d245a4bbb534e90d30bcd8
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("product_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID product_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: materials
+    meta:
+      id: fld_fc4cd141fed64d14818122b1e18d1234
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 4
+      description: Материалы из Build Option. Удаление с вариантами возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/materials'
+      name: list materials
+      meta:
+        id: req_0d86c9ffd9fb465ca567593cf143ec8a
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в material_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/materials/{{material_id}}'
+      name: retrieve material
+      meta:
+        id: req_a976352260304d849085798171baf282
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("material_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID material_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("material_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/materials/{{material_id}}'
+      name: delete material
+      meta:
+        id: req_5319dd36897d4e53b3dc860ef58d9b20
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("material_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID material_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: geometries
+    meta:
+      id: fld_ecaf5825d46b47138082c05d54d17a05
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 5
+      description: Геометрии из Build GeometryOption. Удаление с вариантами возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/geometries'
+      name: list geometries
+      meta:
+        id: req_591c9938838d42f189bdf9fcd2ef745f
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в geometry_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/geometries/{{geometry_id}}'
+      name: retrieve geometry
+      meta:
+        id: req_ee90dcb7aecb497e96fd740f3fa2d6e9
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("geometry_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID geometry_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("geometry_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/geometries/{{geometry_id}}'
+      name: delete geometry
+      meta:
+        id: req_63b5b67ad2b34d17bae03a6fc1e6d3c3
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("geometry_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID geometry_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: variants
+    meta:
+      id: fld_4e003d5a75174ac5a3fc89081eeba964
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 6
+      description: Варианты материалов или геометрий. Фильтры materialId и geometryId обычно используют по одному.
+    children:
+    - url: '{{context_api_domain}}/variants'
+      name: list variants
+      meta:
+        id: req_77e268f83c8a498089ec2b816d477929
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в variant_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: materialId
+        value: '{{material_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: geometryId
+        value: '{{geometry_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/variants/{{variant_id}}'
+      name: retrieve variant
+      meta:
+        id: req_756731fa28da43e69812fead5a110af1
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("variant_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID variant_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("variant_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+            if (body.materialId != null) insomnia.environment.set("material_id", body.materialId);
+            if (body.geometryId != null) insomnia.environment.set("geometry_id", body.geometryId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/variants/{{variant_id}}'
+      name: delete variant
+      meta:
+        id: req_4c74065d1f9c47a8804ee36fbc09d064
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("variant_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID variant_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: scopes
+    meta:
+      id: fld_f97eb6a783d74ba1ab988838b98f0aef
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 7
+      description: Scope адресует продукт целиком; API возвращает ownerRef и selector. Удаление с PropertyUse возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/scopes'
+      name: list scopes
+      meta:
+        id: req_f9db0940130e46fd8566a8ce66c12485
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в scope_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: productId
+        value: '{{product_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/scopes/{{scope_id}}'
+      name: retrieve scope
+      meta:
+        id: req_bbc5fe093b934f218f7c6542cfd42440
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("scope_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID scope_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("scope_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+            if (body.productId != null) insomnia.environment.set("product_id", body.productId);
+          }
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.ownerRef?.type === "product") insomnia.environment.set("product_id", body.ownerRef.id);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/scopes/{{scope_id}}'
+      name: delete scope
+      meta:
+        id: req_cda54393c94045af8bdeaf82ff2344ae
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("scope_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID scope_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: properties
+    meta:
+      id: fld_98feb74e63694c819ca98c9ded6afc78
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 8
+      description: Общий параметр, например цвет корпуса. Удаление с PropertyUse возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/properties'
+      name: list properties
+      meta:
+        id: req_22833f8d8f0a42139029c52095ddb52e
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в property_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/properties/{{property_id}}'
+      name: retrieve property
+      meta:
+        id: req_0bb8945bc6fd4c5796b0bcded18c5033
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("property_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID property_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("property_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/properties/{{property_id}}'
+      name: delete property
+      meta:
+        id: req_dc40982401224d9c91cbbdf2c2f6abb6
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("property_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID property_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: property-uses
+    meta:
+      id: fld_8be4b34b663c4de59cd2f5c7772c8348
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 9
+      description: Применение Property в Scope. Удаление с OptionGroup возвращает 409.
+    children:
+    - url: '{{context_api_domain}}/property-uses'
+      name: list property-uses
+      meta:
+        id: req_b9cfbf9b3bcb4d099389a0fb492c3ca0
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в property_use_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: scopeId
+        value: '{{scope_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: propertyId
+        value: '{{property_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/property-uses/{{property_use_id}}'
+      name: retrieve property use
+      meta:
+        id: req_89454cfb212b4eb39dd9dddd243b75d5
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("property_use_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID property_use_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("property_use_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+            if (body.scopeId != null) insomnia.environment.set("scope_id", body.scopeId);
+            if (body.propertyId != null) insomnia.environment.set("property_id", body.propertyId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/property-uses/{{property_use_id}}'
+      name: delete property use
+      meta:
+        id: req_29722bfb4ab045319aef9108002b54cc
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("property_use_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID property_use_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: option-groups
+    meta:
+      id: fld_4ed6f38bfe904eba95af041ec783f478
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 10
+      description: 'Группа доступных значений: proxy продукта. Удаление с Option возвращает 409.'
+    children:
+    - url: '{{context_api_domain}}/option-groups'
+      name: list option-groups
+      meta:
+        id: req_b62aac2a055745d2abcea4b5c292db03
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в option_group_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: propertyUseId
+        value: '{{property_use_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/option-groups/{{option_group_id}}'
+      name: retrieve option group
+      meta:
+        id: req_b09640dfc8d0489ea336a18992cef573
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("option_group_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID option_group_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("option_group_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+            if (body.propertyUseId != null) insomnia.environment.set("property_use_id", body.propertyUseId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/option-groups/{{option_group_id}}'
+      name: delete option group
+      meta:
+        id: req_755efd94fde74928bdf533abf6fe225f
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("option_group_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID option_group_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+  - name: options
+    meta:
+      id: fld_79b90ea2626d4d9b87543dae0259b7a1
+      created: 1797258684992
+      modified: 1797258684992
+      sortKey: 11
+      description: Отдельное доступное значение группы с enabled и sort; value может ссылаться на Variant.
+    children:
+    - url: '{{context_api_domain}}/options'
+      name: list options
+      meta:
+        id: req_b0d488d52da34a9db0fc3bc3c352a6ad
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 0
+        description: 200 { rows, count }. Пагинация page/pageSize; optional-фильтры выключены. ID нужной записи скопируйте
+          в option_id. Список не выбирает запись автоматически.
+      method: GET
+      parameters:
+      - name: page
+        value: '{{page}}'
+        description: ''
+        disabled: false
+      - name: pageSize
+        value: '{{page_size}}'
+        description: ''
+        disabled: false
+      - name: resourceId
+        value: '{{resource_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      - name: groupId
+        value: '{{option_group_id}}'
+        description: Включите фильтр после заполнения переменной.
+        disabled: true
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/options/{{option_id}}'
+      name: retrieve option
+      meta:
+        id: req_d285252631bd4c17a6624fa3e416995c
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 1
+        description: 200 — запись; 404 — не найдена. Сохраняет ID записи и её прямых связей в окружение.
+      method: GET
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("option_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID option_id в окружении коллекции (из ответа list или sync).");
+          }
+        afterResponse: |-
+          if (insomnia.response.status === 200) {
+            const body = insomnia.response.json();
+            if (body.id != null) insomnia.environment.set("option_id", body.id);
+            if (body.resourceId != null) insomnia.environment.set("resource_id", body.resourceId);
+            if (body.groupId != null) insomnia.environment.set("option_group_id", body.groupId);
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+    - url: '{{context_api_domain}}/options/{{option_id}}'
+      name: delete option
+      meta:
+        id: req_f46dd022bbe34c44ae1af37e844c3c57
+        created: 1797258684992
+        modified: 1797258684992
+        isPrivate: false
+        sortKey: 2
+        description: Удаляет выбранную локальную запись Context API. 204 — удалена, 404 — не найдена, 409 — используется.
+          Build не изменяется. Если запись импортирована и осталась в Build, следующий sync восстановит её.
+      method: DELETE
+      headers:
+      - name: Accept
+        value: application/json
+      authentication: {}
+      scripts:
+        preRequest: |-
+          const value = String(insomnia.variables.get("option_id") || "").trim();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+            throw new Error("Укажите UUID option_id в окружении коллекции (из ответа list или sync).");
+          }
+      settings:
+        renderRequestBody: true
+        encodeUrl: true
+        followRedirects: global
+        cookies:
+          send: false
+          store: false
+        rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_06df12f947e2469a8216f6bd1287bbff
+    created: 1797258684992
+    modified: 1797258684992
+environments:
+  name: Base Environment
+  meta:
+    id: env_573278c7ec5844598562bde7c245ed33
+    created: 1797258684992
+    modified: 1797258684992
+    isPrivate: false
+  data:
+    context_api_domain: http://localhost:3000/ai-agent-context-api
+    organization_id: ''
+    page: 1
+    page_size: 25
+    client_id: ''
+    resource_id: ''
+    product_id: ''
+    material_id: ''
+    geometry_id: ''
+    variant_id: ''
+    scope_id: ''
+    property_id: ''
+    property_use_id: ''
+    option_group_id: ''
+    option_id: ''
+    sync_run_id: ''
+  subEnvironments:
+  - name: Local
+    meta:
+      id: env_9e52de25b185438881ed5939e6e0e51d
+      created: 1797258684992
+      modified: 1797258684992
+      isPrivate: false
+    data:
+      context_api_domain: http://localhost:3000/ai-agent-context-api
+    color: '#16a34a'
